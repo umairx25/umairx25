@@ -15,12 +15,32 @@ if not commits:
   try:
    commits += [(repo['name'],c['commit']['message'].splitlines()[0]) for c in json.loads(fetch(repo['commits_url'].replace('{/sha}','')+'?per_page=3'))]
   except Exception: pass
-languages=[r.get('language') for r in sorted(repos,key=lambda r:r.get('pushed_at') or '',reverse=True) if r.get('language')]
 weather=json.loads(fetch('https://api.open-meteo.com/v1/forecast?latitude=43.65&longitude=-79.38&current=weather_code,is_day'))['current']
 avatar=Image.open(io.BytesIO(fetch('https://github.com/'+user+'.png'))).convert('RGB')
 
 W='#f1f6ff';G='#48e681';M='#a6b2c2';D='#151c26'
 def box(x,y,w,h,c):d.rectangle((x,y,x+w-1,y+h-1),c)
+def book_spine(x,bottom,w,h,color,highlight,shadow):
+ top=bottom-h
+ box(x,top,w,h,'#101521')
+ box(x+1,top,w-2,h,shadow)
+ box(x+1,top+1,w-4,h-3,color)
+ box(x+2,top+1,1,h-4,highlight)
+ box(x+3,top+1,w-6,1,highlight)
+ for y in (top+5,bottom-7):
+  box(x+1,y,w-2,2,shadow)
+  box(x+2,y,w-5,1,'#e6bd78')
+  box(x+2,y+2,w-5,1,highlight)
+
+def stacked_book(x,y,w,h,color,light,shade,label,lettering):
+ box(x,y,w,h,'#101521')
+ box(x+1,y,w-1,h-1,shade)
+ box(x+1,y+1,w-11,h-3,color)
+ box(x+2,y+1,w-3,1,light)
+ box(x+w-9,y+3,8,h-6,'#eee0bf')
+ for line in range(y+5,y+h-3,3):box(x+w-9,line,8,1,'#baa786')
+ for edge in (x+5,x+w-16):box(edge,y+2,2,h-5,'#c59856')
+ d.text((x+(w-9)//2,y+h//2-1),label,lettering,font=load_font(10,'Arial Bold'),anchor='mm')
 def load_font(n,f):
  font_path='/System/Library/Fonts/Supplemental/'+f+'.ttf'
  if not os.path.exists(font_path): font_path='/usr/share/fonts/truetype/dejavu/DejaVuSans'+('-Bold' if 'Bold' in f else '')+'.ttf'
@@ -92,9 +112,49 @@ for t in range(48):
  box(232,30,236,43,ink);box(235,33,230,37,cream);pix(253,41,'UMAIR ARHAM',3,'#342619')
  d.ellipse((584,25,634,75),ink);d.ellipse((588,29,630,71),cream)
  d.line([(599,43),(609,50),(622,38)],'#33261b',3)
- for y in [139,197]:box(540,y,142,10,wood);box(540,y+7,142,3,'#513726')
- for i,c in enumerate(([{'Python':'#3674af','JavaScript':'#f4d858','TypeScript':'#3178c6','Go':'#12b8cc'}.get(lang,'#8245a3') for lang in dict.fromkeys(languages)]+['#c78724']*5)[:5]):
-  x=545+i*17;h=[28,39,31,36,33][i];box(x,139-h,15,h,c);box(x,145-h,15,4,ink)
+ for y in (139,197):
+  box(540,y,142,10,'#432b22')
+  box(540,y,142,7,wood)
+  box(540,y,142,2,'#ad7750')
+  for dx,length in [(5,19),(38,9),(82,23),(123,13)]:
+   box(540+dx,y+4,length,1,'#603c29')
+  box(546,y,128,1,'#503427')
+ language_books=[
+  (22,42,'#263e5d','#536a81','#18283b'),
+  (19,51,'#f4d858','#ffec9a','#987c26'),
+  (19,46,'#3178c6','#75a9db','#1b4d85'),
+  (20,49,'#12b8cc','#77d9e3','#087f92'),
+  (22,40,'#b66b22','#e7a65c','#784316'),
+ ]
+ x=549
+ for i,(w,h,color,highlight,shadow) in enumerate(language_books):
+  book_spine(x,139,w,h,color,highlight,shadow)
+  cx=x+w//2;cy=139-h//2
+  if i==0:
+   box(cx-7,cy-2,10,5,'#ffd43b');box(cx-4,cy-6,8,6,'#ffd43b')
+   box(cx-3,cy,10,5,'#4996d4');box(cx-4,cy+2,8,5,'#4996d4')
+   box(cx-2,cy-5,2,2,W);box(cx,cy+4,2,2,W)
+  elif i<4:
+   pix(cx-5,cy-4,['','JS','TS','GO'][i],1,D if i==1 else W)
+  else:
+   for dx in (-3,1):box(cx+dx,cy-8,2,5,cream)
+   box(cx-6,cy-1,10,6,cream);box(cx+4,cy,3,4,cream)
+   box(cx+4,cy+1,2,2,shadow);box(cx-7,cy+6,13,1,cream)
+  x+=w
+ # A slim volume leaning against the row.
+ for j in range(43):
+  xx=x+j//4
+  box(xx,96+j,11,1,ink)
+  box(xx+1,96+j,8,1,'#dfb274' if j in (4,5,36,37) else '#934537')
+  box(xx+2,96+j,1,1,'#c67356')
+ book_spine(549,197,11,37,'#974938','#c67650','#532e2a')
+ book_spine(560,197,26,46,'#173b67','#527397','#102947')
+ d.polygon([(567,162),(578,162),(578,171),(573,176),(567,171)],fill=W)
+ txt(570,164,'U',8,'#173b67')
+ txt(563,179,'UofT',8,W)
+ book_spine(586,197,10,41,'#926532','#d8a35a','#553921')
+ stacked_book(599,176,76,21,'#f1f3ee','#ffffff','#a1aba4','remeda.ai','#155c4a')
+ stacked_book(602,157,69,19,'#175b43','#4d8b70','#103c2c','CBRE',W)
  box(0,280,700,72,'#392b25')
  for y in range(280,352,18):
   box(0,y,700,3,'#30231f')

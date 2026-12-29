@@ -4,6 +4,6 @@
 
 <img src="profile-assets/about.png" width="100%" alt="I am a software & AI engineer with experience working across applied AI and backend roles." />
 
-<img src="profile-assets/stats.png" width="100%" alt="GitHub statistics, updated weekly" />
+
 
 
